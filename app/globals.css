@@ -122,3 +122,8 @@ input[type=checkbox]{width:24px;height:24px}
 @media(max-height:490px) and (min-width:601px){.sheet{display:grid;grid-template-columns:minmax(0,1fr) 174px;gap:10px;width:min(740px,100%);padding:10px 16px}.sheet header{grid-column:1/-1;padding-bottom:3px;margin:0}.patterns,.stock{gap:4px;grid-row:2/span 3}.sheet .action{margin:0;font-size:15px}.recipe{font-size:13px}.detail{margin:0}.detail p{font-size:15px}.cost{gap:6px}.cost img{width:20px;height:22px}.twin{gap:6px}.stock div{padding:5px}.sheet .note{margin:0}.edit{left:73%;bottom:calc(var(--bottom) + 28px)}}
 @media(min-aspect-ratio:2/1){.cover{background-size:100% 110%}nav{top:54%;gap:2.9vh}.mainbutton{height:10.6vh}}
 @media(min-aspect-ratio:6/5) and (max-aspect-ratio:4/3){.cover{background-size:132% 100%;background-position:9% top}nav{left:24%;width:36vw}}
+.circle.language{font-size:16px;font-weight:900;letter-spacing:.03em}
+:lang(fr) .mainbutton{font-size:clamp(15px,min(1.88vw,3.55vh),32px)}
+:lang(fr) .recipe span,:lang(fr) .stock b{overflow-wrap:anywhere;min-width:0}
+@media(max-aspect-ratio:1/1){:lang(fr) .mainbutton{font-size:clamp(16px,2.25vh,26px)}}
+@media(orientation:landscape) and (max-height:520px){:lang(fr) .mainbutton{font-size:min(2.42vw,3.9vh)}}

@@ -101,13 +101,13 @@ export async function createView(container,art,quality){
    yy=initialized?T.MathUtils.lerp(yy,eye,ease):eye;initialized=true
    cam.position.set(p.x,yy+p.jump+sin(t*9)*.027*p.walk,p.z)
    cam.rotation.set(p.pitch,p.yaw,sin(t*4)*.004*p.walk,'YXZ')
-   sea.update(t,cycle(w)%1,p.x,p.z)
+   sea.update(t,cycle(w)%1,p.x,p.z,w,islandX(w))
    scene.fog.color.copy(light.horizon)
-   hemi.intensity=.71+power*1.31
+   hemi.intensity=.76+power*.96
    hemi.color.setHex(0x749bd3).lerp(new T.Color(0xfff9ee),power)
-   hemi.groundColor.setHex(0x3267a1).lerp(new T.Color(0x86d2e8),power)
-   sun.color.setHex(night?0x89baff:0xfff2d9).lerp(new T.Color(0xff9856),light.dusk)
-   sun.intensity=.75+power*1.7
+   hemi.groundColor.setHex(0x3267a1).lerp(new T.Color(0x69bdd1),power)
+   sun.color.setHex(night?0x89baff:0xffebca).lerp(new T.Color(0xff9856),light.dusk)
+   sun.intensity=.74+power*2.12
    sun.target.position.set(Math.round(p.x/3)*3,0,Math.round(p.z/3)*3)
    sun.position.copy(night?light.moon:light.sun);sun.position.y=Math.max(.23,sun.position.y)
    sun.position.multiplyScalar(30).add(sun.target.position)

@@ -26,9 +26,12 @@ class Batch {
     for(let i=0;i<p.count;i++){
       v.fromBufferAttribute(p,i).applyMatrix4(mat);
       this.p.push(v.x,v.y,v.z);
+      // Bake a dark waterline and cooler recessed faces into the deck batch.
+      const depth=this.deck?T.MathUtils.smoothstep(-v.y,.025,.43):0;
+      const light=1-depth*.40;
       v.fromBufferAttribute(n,i).applyNormalMatrix(norm);
       this.n.push(v.x,v.y,v.z);
-      this.c.push(c.r,c.g,c.b);
+      this.c.push(c.r*light,c.g*(1-depth*.34),c.b*(1-depth*.24));
       if(patch) this.u.push(patch[0]+patch[2]*u.getX(i),patch[1]+patch[3]*u.getY(i));
       else this.u.push(u.getX(i),u.getY(i));
     }
@@ -78,6 +81,7 @@ class Batch {
   }
 }
 function deck(batch,variant){
+  batch.deck=true;
   batch.source(75,[.005,-.383,-.016],[1.776,1.747,1.754],0,[1.65,1.45,1.57,1.75][variant]);
   // Lash the outer planks to the longitudinal logs. The two bands at each
   // corner dip below the edge of the supporting timber.

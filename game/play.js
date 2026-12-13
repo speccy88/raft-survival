@@ -1,3 +1,4 @@
+import {translate} from './locale.js'
 import {loadArt,audio} from './assets.js'
 import {createView} from './view.js'
 import {createHud} from './hud.js'
@@ -239,7 +240,9 @@ export async function play(options){
    art=await loadArt()
    onLoad('Preparing ocean and lighting…')
    view=await createView(container,art,settings.quality)
-   hud=createHud(container,dispatch)
+   hud=createHud(container,dispatch,settings.lang)
+   const language=l=>view.canvas.setAttribute('aria-label',translate('Ocean and raft, drag to look around',l))
+   language(settings.lang)
    if(multiplayer){
      onLoad(host?'Opening the room…':'Joining the crew…')
      link=await connect({roomId,name,onMessage:receive,onPlayers:syncPlayers,onClose:reason=>{if(!disposed)onClose(reason)}})
@@ -253,9 +256,9 @@ export async function play(options){
    onLoad('Rendering the first frame…')
    target();view.draw(w,p,id,.016,null,null,0)
    input()
-   return {dispose,pause,backend:view.backend,configure(s){settings=s;view.configure(s.quality);fx.toggle(s.sound&&(!paused||multiplayer))},
+   return {dispose,pause,backend:view.backend,configure(s){if(settings.lang!==s.lang){hud.language(s.lang);language(s.lang)}settings=s;view.configure(s.quality);fx.toggle(s.sound&&(!paused||multiplayer))},
      begin(){if(begun)return;begun=true;canSave=true;frameTime=clock();raf=requestAnimationFrame(frame)},
-     summary(){return link?link.players.map(q=>q.name).join(', ')+' · '+link.status()+' · The game stays live.':'Day '+day(w)+' · '+w.tiles.length+' deck sections · '+w.parts.length+'/3 radio parts'},
+     summary(){return link?link.players.map(q=>q.name).join(', ')+' · '+translate(link.status(),settings.lang)+' · '+translate('The game stays live.',settings.lang):'Day '+day(w)+' · '+w.tiles.length+' deck sections · '+w.parts.length+'/3 radio parts'},
      revive(){sendAction({type:'revive'});clearInput()}
    }
  }catch(e){dispose();throw e}

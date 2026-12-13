@@ -1,7 +1,7 @@
 import * as T from 'three/webgpu';
 import {
   cameraPosition, positionGeometry, positionWorld, varying, float, vec2, vec3, uniform, texture,
-  dot, normalize, length, reflect, sin, cos, smoothstep, mix, max, pow, clamp
+  atan, abs, dot, normalize, length, reflect, sin, cos, smoothstep, mix, max, pow, clamp
 } from 'three/tsl';
 
 // Amplitude, horizontal wave vector and angular velocity. The same components are
@@ -160,6 +160,13 @@ function makeOcean(u) {
     fog:false, toneMapped:false, transparent:true, depthWrite:true
   });
   mat.positionNode = vec3(p.x,y,p.y);
+  // Evaluate the same shoreline harmonics as islands.js on the vertex grid.
+  const local=p.sub(u.island.xy);
+  const a=atan(local.y,local.x.add(.00001));
+  const radius=float(10).add(sin(a.mul(3).add(u.island.z.mul(1.7))).mul(.85))
+    .add(cos(a.mul(5).sub(u.island.z)).mul(.45))
+    .add(sin(a.mul(8).add(.3)).mul(.27)).add(cos(a.mul(13)).mul(.16));
+  const coast=varying(length(local).sub(radius));
   const geometrySlope = varying(slope);
   const xy = positionWorld.xz;
   const eyeVector = cameraPosition.sub(positionWorld);
@@ -206,7 +213,22 @@ function makeOcean(u) {
   const crestBand = positionWorld.y.add(density.sub(.5).mul(.28));
   const line = smoothstep(.044,.116,crestBand).mul(smoothstep(.135,.185,crestBand).oneMinus());
   const fleck = smoothstep(.545,.72,density.add(fine.g.sub(.5).mul(.57)).add(ripple.r.sub(.5).mul(.24)));
-  const foam = line.mul(fleck).mul(far.oneMinus());
+  // Shallow reef colour, moving caustics and a broken swash line.
+  const shallow=smoothstep(.2,8,coast).oneMinus();
+  const caustic=smoothstep(.008,.065,abs(fine.b.sub(ripple.b))).oneMinus();
+  const lagoon=scattering.mul(float(.74).add(caustic.mul(.35)).add(crest.mul(.17)));
+  water=mix(water,lagoon,shallow.mul(grazing.oneMinus()).mul(.74));
+  const wash=coast.add(positionWorld.y.mul(2.6)).add(density.sub(.5).mul(1.8));
+  const breaker=smoothstep(.08,.56,abs(wash.sub(.36))).oneMinus()
+    .mul(smoothstep(.27,.63,density.add(fine.r.mul(.16))));
+  const surge=sin(wash.mul(3.6).add(clock.mul(2.25))).mul(.5).add(.5);
+  const surf=smoothstep(.87,1,surge).mul(fleck).mul(smoothstep(.3,3.2,coast).oneMinus());
+  // Filter the deck occupancy map to anchor each raft shape in the water.
+  const hull=texture(u.deck,xy.div(27).add(.5)).r;
+  const contact=hull.mul(hull.oneMinus()).mul(4);
+  water=water.mul(float(1).sub(hull.mul(.56)));
+  const eddy=contact.mul(fleck).mul(mix(.38,1.15,u.sailing));
+  const foam = clamp(line.mul(fleck).mul(far.oneMinus()).add(breaker).add(surf).add(eddy),0,1);
   water = mix(water,froth,foam.mul(.80));
   water = mix(water,horizon,smoothstep(54,206,dist).mul(.97));
   mat.colorNode = water;
@@ -223,15 +245,20 @@ const palette = {
   low:[0x264576, 0x47c9fa, 0xfc9178],
   cloudBase:[0x122b50, 0x91c8ec, 0xa56480],
   cloudTop:[0x4c688c, 0xfffef4, 0xffdcaa],
-  shoal:[0x03283b, 0x009fac, 0x217284],
-  deep:[0x031329, 0x013e8b, 0x243f70],
-  scattering:[0x0c4557, 0x35dfc9, 0x6cabb5],
+  shoal:[0x03283b, 0x009ba9, 0x217284],
+  deep:[0x031329, 0x003675, 0x243f70],
+  scattering:[0x0c4557, 0x4bf1ce, 0x6cabb5],
   froth:[0x4a8297, 0xc4faf9, 0xffdaad]
 };
 const tones = Object.entries(palette).map(([name,colors]) => [name,...colors.map(rgb)]);
 
 export function createSea(scene) {
+  const deck=new T.DataTexture(new Uint8Array(225),15,15,T.RedFormat);
+  deck.minFilter=deck.magFilter=T.LinearFilter;
+  deck.needsUpdate=true;
+  const occupancy=new Uint8Array(225);
   const u = {
+    deck, island:uniform(new T.Vector3(0,-51,0)), sailing:uniform(0),
     clock:uniform(0), center:uniform(new T.Vector2()), map:weatherMap(),
     sun:uniform(new T.Vector3()), moon:uniform(new T.Vector3()),
     horizon:uniform(new T.Color()), day:uniform(1), dusk:uniform(0)
@@ -241,7 +268,18 @@ export function createSea(scene) {
   const ocean = makeOcean(u);
   scene.add(sky,ocean);
 
-  function update(time, day, camX = 0, camZ = 0) {
+  function update(time, day, camX = 0, camZ = 0, world, islandX) {
+    if(world){
+      u.island.value.set(islandX,-world.dist,world.island);
+      u.sailing.value=world.sailing?1:0;
+      occupancy.fill(0);
+      for(const tile of world.tiles)if(tile.hp)occupancy[(tile.z+7)*15+tile.x+7]=255;
+      for(let i=0;i<225;i++)if(occupancy[i]!==deck.image.data[i]){
+        deck.image.data.set(occupancy);
+        deck.needsUpdate=true;break;
+      }
+      // Upload the map only when the footprint changes.
+    }
     const light = daylight(day);
     u.clock.value = time;
     u.center.value.set(camX, camZ);
@@ -262,7 +300,7 @@ export function createSea(scene) {
       mesh.geometry.dispose();
       mesh.material.dispose();
     }
-    u.map.dispose();
+    u.map.dispose();deck.dispose();
   }
   update(0,.5);
   return {update, dispose};
