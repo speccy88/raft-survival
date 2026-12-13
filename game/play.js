@@ -209,7 +209,7 @@ export async function play(options){
      while(left>0){const h=Math.min(left,1/30);step(w,h,broadcast);left-=h}
    }else if(clock()-lastState<500){
      w.time+=dt
-     for(const o of w.items)o.z+=dt*(w.sailing?1.88:.42)
+     for(const o of w.items)o.z+=dt*(w.sailing?1.88:!w.caught&&w.time<16&&!w.tiles.some(t=>t.kind==='net')?.12:.42)
      if(w.sailing)w.dist=Math.max(17,w.dist-2.2*dt)
      p.swim=surface(w,p)<0?p.swim+dt:0
    }

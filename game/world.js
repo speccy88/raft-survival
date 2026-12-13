@@ -202,7 +202,7 @@ export function step(w,dt,notify){
    else {w.dist=Math.max(17,w.dist-dt*2.2)
     if(w.dist<=17){w.sailing=false;notify('Arrived at '+islands[w.island])}}
  }
- const speed=w.sailing?1.88:.42, nets=w.tiles.filter(t=>t.kind==='net'&&t.hp>0)
+ const speed=w.sailing?1.88:!w.caught&&w.time<16&&!w.tiles.some(t=>t.kind==='net')?.12:.42, nets=w.tiles.filter(t=>t.kind==='net'&&t.hp>0)
  for(let i=w.items.length-1;i>=0;i--){
    const o=w.items[i];o.z+=speed*dt;o.x+=Math.sin(o.id*11+w.time*.4)*dt*.094
    if(o.z>16){w.items.splice(i,1);continue}

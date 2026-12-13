@@ -1,4 +1,5 @@
 import * as T from 'three/webgpu'
+import {software} from './software.js'
 import {createSea,daylight,wave} from './sea.js'
 import {createIsland,ground,lootSpots} from './islands.js'
 import {makePiece} from './raftart.js'
@@ -21,9 +22,12 @@ function ghost(piece,col){
 }
 export async function createView(container,art,quality){
  const touch=navigator.maxTouchPoints>0
- const renderer=new T.WebGPURenderer({antialias:quality!=='Performance',powerPreference:'high-performance'})
- await renderer.init()
- const gpu=renderer.backend.isWebGPUBackend, backend=gpu?'WebGPU':'WebGL 2'
+ let renderer
+ try{
+   renderer=new T.WebGPURenderer({antialias:quality!=='Performance',powerPreference:'high-performance'})
+   await renderer.init()
+ }catch{renderer=software()}
+ const gpu=renderer.backend.isWebGPUBackend, cpu=renderer.backend.cpu,backend=gpu?'WebGPU':cpu?'Software 3D':'WebGL 2'
  const canvas=renderer.domElement
  canvas.setAttribute('aria-label','Ocean and raft, drag to look around')
  container.prepend(canvas)
@@ -33,7 +37,7 @@ export async function createView(container,art,quality){
  function resize(){
    const width=innerWidth,height=innerHeight
    cam.aspect=width/height;cam.fov=cam.aspect<.82?76:68;cam.updateProjectionMatrix()
-   const ceiling=quality==='High'?3950000:quality==='Performance'?740000:quality==='Balanced'?1380000:(touch?1550000:2200000)
+   const ceiling=cpu?(quality==='High'?1000000:quality==='Performance'?185000:465000):quality==='High'?3950000:quality==='Performance'?740000:quality==='Balanced'?1380000:(touch?1550000:2200000)
    scale=Math.min(devicePixelRatio,Math.sqrt(ceiling/(width*height)))*(quality==='Auto'?auto:1)
    renderer.setSize(Math.max(1,Math.round(width*scale)),Math.max(1,Math.round(height*scale)),false)
  }
@@ -50,7 +54,7 @@ export async function createView(container,art,quality){
  sun.shadow.normalBias=.022;sun.shadow.bias=-.00023;sun.shadow.radius=1.55
  const lights=Array.from({length:2},()=>new T.PointLight(0xffa552,0,6,1.65))
  scene.add(...lights)
- const sea=createSea(scene),hands=createHands(cam,art)
+ const sea=cpu?{update(){},dispose(){}}:createSea(scene),hands=createHands(cam,art)
  const raft=new T.Group();scene.add(raft)
  const decks=new Map(),objects=new Map(),items=new Map(),avatars=new Map()
  const islands=[0,1,2].map(type=>{
@@ -186,11 +190,12 @@ export async function createView(container,art,quality){
      for(let k=0;k<=20;k++){const r=k/20;ropePts.setXYZ(k,a.x+(end.x-a.x)*r,a.y+(end.y-a.y)*r-sin(PI*r)*.25,a.z+(end.z-a.z)*r)}
      ropePts.needsUpdate=true
    }
-   renderer.render(scene,cam)
+   if(cpu)renderer.render(scene,cam,t,cycle(w)%1)
+   else renderer.render(scene,cam)
    if(quality==='Auto'&&dt>0){
      frames++;acc+=dt
      if(acc>2.5){const fps=frames/acc;const prev=auto
-       if(fps<42)auto=Math.max(.60,auto-.1)
+       if(fps<(cpu?16:42))auto=Math.max(cpu?.80:.60,auto-.1)
        if(fps>57)auto=Math.min(1,auto+.05)
        if(prev!==auto)resize()
        frames=0;acc=0
