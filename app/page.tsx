@@ -12,6 +12,18 @@ export default function Home(){
   const [lang,setLang]=useState('fr')
   const t=(s:string)=>translate(s,lang)
   function language(v:string){remember('raft.lang',v);setLang(v)}
+  useEffect(()=>{
+    function blockGameGesture(event: Event) {
+      const target = event.target
+      if (!(target instanceof Element) || !event.cancelable) return
+      if (target.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"])')) return
+      if (event.type === 'touchstart' && (!target.closest('.stick') || target.closest('button,a,label,[data-action]'))) return
+      event.preventDefault()
+    }
+    const gestures = ['selectstart','contextmenu','dragstart','touchstart']
+    for (const type of gestures) document.addEventListener(type, blockGameGesture, {capture:true, passive:false})
+    return ()=>{ for (const type of gestures) document.removeEventListener(type, blockGameGesture, true) }
+  },[])
   useEffect(()=>{document.documentElement.lang=lang==='fr'?'fr-CA':'en'},[lang])
   const game=useRef<any>(null), menuAudio=useRef<HTMLAudioElement>(null), screen=useRef<HTMLDivElement>(null)
   const [panel,setPanel]=useState<Dialog>(''), [playing,setPlaying]=useState(false),[message,setMessage]=useState(''), [name,setName]=useState(''), [rooms,setRooms]=useState<any[]>([]), [sound,setSound]=useState(true), [music,setMusic]=useState(true),[quality,setQuality]=useState('Auto'),[sens,setSens]=useState(1), [full,setFull]=useState(false), [fullscreen,setFullscreen]=useState(false),[save,setSave]=useState<any>(null), [backend,setBackend]=useState(''),[mode,setMode]=useState(''),[refresh,setRefresh]=useState(0)

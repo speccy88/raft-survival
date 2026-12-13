@@ -127,3 +127,7 @@ input[type=checkbox]{width:24px;height:24px}
 :lang(fr) .recipe span,:lang(fr) .stock b{overflow-wrap:anywhere;min-width:0}
 @media(max-aspect-ratio:1/1){:lang(fr) .mainbutton{font-size:clamp(16px,2.25vh,26px)}}
 @media(orientation:landscape) and (max-height:520px){:lang(fr) .mainbutton{font-size:min(2.42vw,3.9vh)}}
+
+/* Keep long presses in the game while preserving native text editing. */
+html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}
+body :is(input,textarea,[contenteditable]:not([contenteditable="false"]),[contenteditable]:not([contenteditable="false"]) *){-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;-webkit-user-drag:auto}
