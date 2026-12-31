@@ -1,5 +1,5 @@
 import {icons,names,keys,recipes,afford,objective,day,cycle,distance} from './world.js'
-const ic=k=>'<img alt="" src="/media/icons/'+icons[k]+'.webp" draggable="false">'
+const ic=k=>'<img alt="" src="./media/icons/'+icons[k]+'.webp" draggable="false">'
 const svg=i=>document.getElementById('hud-icons').children[i].outerHTML
 import {translate} from './locale.js'
 export function createHud(container,dispatch,lang){

@@ -9,6 +9,7 @@ const remember=(k:string,v:string)=>{try{localStorage.setItem(k,v)}catch{}}
 const saveKey='raft.save3'
 type Dialog=string
 export default function Home(){
+  const multiplayerSite = typeof document !== 'undefined' && document.documentElement.dataset.multiplayer
   const [lang,setLang]=useState('fr')
   const t=(s:string)=>translate(s,lang)
   function language(v:string){remember('raft.lang',v);setLang(v)}
@@ -47,12 +48,12 @@ export default function Home(){
     else if(audio.paused)audio.play().catch(()=>{})
   }
   useEffect(()=>{
-    if(panel!=='multi')return
+    if(panel!=='multi'||multiplayerSite)return
     let alive=true,timer:any
     const list=()=>listRooms().then((r:any)=>{if(alive){setRooms(r);setMessage(r.length?'':'No open rooms yet.')}}).catch(()=>{if(alive)setMessage('Unable to load rooms. Retrying…')}).finally(()=>{if(alive)timer=setTimeout(list,2800)})
     setMessage('Looking for open rooms…');list()
     return ()=>{alive=false;clearTimeout(timer)}
-  },[panel,refresh])
+  },[panel,refresh,multiplayerSite])
   useEffect(()=>{game.current?.configure({sound,quality,sens,lang})},[sound,quality,sens,lang])
   function show(p:Dialog){
     current.current=p;setPanel(p)
@@ -84,7 +85,7 @@ export default function Home(){
       if(!(window as any).RaftGame){
         await new Promise<void>((resolve,reject)=>{
           const script=document.createElement('script')
-          script.src='/raft.js?v=3-fr'
+          script.src='./raft.js?v=4'
           script.onload=()=>resolve()
           script.onerror=()=>reject(Error('The game could not download. Check your connection and try again.'))
           document.head.appendChild(script)
@@ -105,7 +106,7 @@ export default function Home(){
   }
   const disabled=!name.trim()
   return <main onPointerDown={()=>{if(!playing&&!waiting.current)titleMusic()}}>
-    <audio ref={menuAudio} loop preload="none" src="/media/music.m4a"/>
+    <audio ref={menuAudio} loop preload="none" src="./media/music.m4a"/>
     <div id="screen" ref={screen} hidden={!playing}/>
     {!playing&&<div className="cover">
       <h1 className="sr">Raft Survival</h1>
@@ -125,7 +126,11 @@ export default function Home(){
       <section role="dialog" aria-modal="true" aria-label={t(titles[panel])} className={'modal '+panel}>
       <header><h2>{t(titles[panel])}</h2>{!['dead','win'].includes(String(panel))&&<button aria-label={t('Close')} className="bare" onClick={()=>panel==='loading'?leave():back()}><X/></button>}</header>
       {panel==='loading'&&<><div className="loader"/><p>{t(message)}</p></>}
-      {panel==='multi'&&<>
+      {panel==='multi'&&multiplayerSite&&<>
+        <p>{t('To play with up to four players, open the hosted game and choose Multiplayer to create or join a room.')}</p>
+        <a className="action gold multiplayer-link" href={multiplayerSite}><UsersRound/>{t('Open on ChatGPT Sites')}</a>
+      </>}
+      {panel==='multi'&&!multiplayerSite&&<>
         <label className="field">{t("Player name")}<input value={name} autoComplete="off" maxLength={16} onChange={e=>setName(e.target.value)} placeholder={t('Enter a name')} onFocus={e=>e.target.select()}/></label>
         <button className="action gold" disabled={disabled} onClick={()=>start('host')}><UsersRound/>{t("Open a room")}</button>
         <div className="field"><h3>{t("Open rooms")}</h3><button className="bare" aria-label={t('Refresh rooms')} onClick={()=>setRefresh(refresh+1)}><RefreshCw size={19}/></button></div>

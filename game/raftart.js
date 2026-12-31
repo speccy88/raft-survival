@@ -243,7 +243,7 @@ function fire(parent,art,kind){
   const lamp=kind==='lamp',p=palette(art), geo=new T.PlaneGeometry(1,1);
   if(!p.fireMaterial){
     if(typeof document!=='undefined'){
-      const tex=new T.TextureLoader().load('/media/tex/red_flame.webp');tex.colorSpace=T.SRGBColorSpace;
+      const tex=new T.TextureLoader().load('./media/tex/red_flame.webp');tex.colorSpace=T.SRGBColorSpace;
       p.fireMaterial=new T.MeshBasicMaterial({map:tex,transparent:true,alphaTest:.034,depthWrite:false,side:T.DoubleSide,toneMapped:false});
       p.fireMaterial.forceSinglePass=true;
     }else p.fireMaterial=new T.MeshBasicMaterial({color:0xffac24});

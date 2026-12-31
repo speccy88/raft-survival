@@ -40,6 +40,7 @@ h3{font-size:19px}
 p{font-size:17px;line-height:1.38;color:#e0f3f9}
 .note{font-size:14px;margin-top:20px;color:#b5d6e3}
 .action{font-size:18px;width:100%;margin:15px 0 5px;min-height:46px}
+.multiplayer-link{display:flex;align-items:center;justify-content:center;gap:.55em;text-decoration:none;border:2px solid #ffe99e;border-radius:8px;font-weight:700;font-size:clamp(15px,4vw,18px)}
 .twin{display:flex;gap:12px}
 .twin .action{font-size:16px;padding-inline:6px}
 .guide{width:545px}

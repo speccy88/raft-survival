@@ -87,7 +87,7 @@ function gear(parent,art,material,firstPerson) {
   spear.rotation.x=-.88;
   rod.rotation.x=-.75;
   if(firstPerson) {
-    const map=typeof document!=='undefined'?new T.TextureLoader().load('/media/tex/Rope.webp'):null;
+    const map=typeof document!=='undefined'?new T.TextureLoader().load('./media/tex/Rope.webp'):null;
     if(map){
       map.wrapS=map.wrapT=T.RepeatWrapping;
       map.repeat.set(13,1);

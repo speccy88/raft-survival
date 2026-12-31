@@ -1,7 +1,7 @@
 import * as T from 'three/webgpu';
 
 async function data(name) {
-  const res = await fetch('/media/' + name + '.json');
+  const res = await fetch('./media/' + name + '.json');
   if (!res.ok) throw new Error(`Unable to load ${name} (${res.status})`);
   return res.json();
 }
@@ -25,7 +25,8 @@ export async function loadArt() {
 
   const paths = new Set(Object.values(models).map(m => m.texture));
   const results = await Promise.allSettled([...paths].map(async url => {
-    const map = await loader.loadAsync(url);
+    // Mesh texture names in the original export start with a slash.
+    const map = await loader.loadAsync(url.replace(/^\//, ''));
     map.name = url;
     map.colorSpace = T.SRGBColorSpace;
     map.anisotropy = 4;
@@ -106,7 +107,7 @@ export function audio(ac, enabled) {
     if (clips.has(name)) return Promise.resolve(clips.get(name));
     if (pending.has(name)) return pending.get(name);
     if (disposed || performance.now() < failed.get(name)) return Promise.resolve(null);
-    const task = fetch('/media/sfx/' + encodeURIComponent(name) + '.mp3', {signal:cancel.signal})
+    const task = fetch('./media/sfx/' + encodeURIComponent(name) + '.mp3', {signal:cancel.signal})
       .then(response => {
         if (!response.ok) throw new Error('Audio unavailable');
         return response.arrayBuffer();
